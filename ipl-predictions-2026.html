@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPL 2026 Predictions</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap');
+  :root {
+    --bg:#0a0a0f;--bg2:#111118;--bg3:#1a1a24;--bg4:#22222f;
+    --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+    --text:#f0f0f5;--muted:#888899;--accent:#f5a623;--green:#22c55e;--red:#ef4444;--blue:#3b82f6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+  header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100;}
+  .logo{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:var(--accent);}
+  .logo span{color:var(--text);}
+  .header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+
+  .clock-box{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:13px;color:var(--muted);display:flex;gap:10px;align-items:center;}
+  .clock-box .time{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--text);letter-spacing:1px;}
+  .clock-box .date{font-size:11px;color:var(--muted);}
+
+  .sync-pill{display:flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:5px 10px;}
+  .sync-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0;transition:background 0.3s;}
+  .sync-dot.syncing{background:var(--accent);animation:pulse 0.8s infinite;}
+  .sync-dot.ok{background:var(--green);}
+  .sync-dot.err{background:var(--red);}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+  .sync-label{font-size:11px;color:var(--muted);}
+
+  .user-pill{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:5px 14px 5px 10px;display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;transition:border-color 0.2s;}
+  .user-pill:hover{border-color:var(--accent);}
+  .avatar{width:26px;height:26px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#000;flex-shrink:0;}
+  .user-name{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+  .tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;gap:4px;overflow-x:auto;}
+  .tab{padding:14px 18px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:color 0.2s,border-color 0.2s;}
+  .tab:hover{color:var(--text);}
+  .tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+
+  main{max-width:1100px;margin:0 auto;padding:28px 24px;}
+  .section-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1.5px;color:var(--muted);margin-bottom:16px;}
+
+  .match-grid{display:flex;flex-direction:column;gap:12px;}
+  .match-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color 0.2s;}
+  .match-card:hover{border-color:var(--border2);}
+  .match-card.locked{opacity:0.85;}
+  .match-header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--bg3);border-bottom:1px solid var(--border);flex-wrap:wrap;gap:6px;}
+  .match-meta{font-size:11px;color:var(--muted);display:flex;gap:10px;align-items:center;}
+  .match-no{font-weight:600;color:var(--text);}
+
+  .locked-badge{background:rgba(239,68,68,0.15);color:#ef4444;font-size:10px;font-weight:600;padding:3px 8px;border-radius:4px;}
+  .open-badge{background:rgba(34,197,94,0.15);color:#22c55e;font-size:10px;font-weight:600;padding:3px 8px;border-radius:4px;}
+  .soon-badge{background:rgba(245,166,35,0.15);color:var(--accent);font-size:10px;font-weight:600;padding:3px 8px;border-radius:4px;}
+
+  .match-body{padding:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .teams-section{flex:1;min-width:200px;}
+  .teams-row{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .team{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:80px;}
+  .team-badge{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;letter-spacing:0.5px;border:2px solid transparent;}
+  .team-name{font-size:12px;font-weight:500;text-align:center;}
+  .vs{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--muted);}
+
+  .team-RCB{background:#1a0800;border-color:#cc0000;color:#cc0000;}
+  .team-MI{background:#001033;border-color:#005daa;color:#005daa;}
+  .team-CSK{background:#130d00;border-color:#f0c031;color:#f0c031;}
+  .team-KKR{background:#1a0033;border-color:#8b1dcc;color:#8b1dcc;}
+  .team-SRH{background:#1a0800;border-color:#f26522;color:#f26522;}
+  .team-DC{background:#00081a;border-color:#0078d4;color:#0078d4;}
+  .team-GT{background:#0a1a0a;border-color:#1c7b3e;color:#1c7b3e;}
+  .team-RR{background:#0d0a1a;border-color:#e03cba;color:#e03cba;}
+  .team-PBKS{background:#1a0000;border-color:#c41e3a;color:#c41e3a;}
+  .team-LSG{background:#001a0d;border-color:#00a859;color:#00a859;}
+
+  .predict-section{display:flex;flex-direction:column;gap:8px;min-width:160px;}
+  .predict-label{font-size:11px;color:var(--muted);font-weight:500;}
+  .predict-btns{display:flex;gap:6px;}
+  .predict-btn{flex:1;padding:8px 6px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--muted);font-size:12px;font-weight:500;cursor:pointer;transition:all 0.15s;text-align:center;font-family:'DM Sans',sans-serif;}
+  .predict-btn:hover:not(:disabled){border-color:var(--border2);color:var(--text);background:var(--bg4);}
+  .predict-btn.selected-home{background:rgba(34,197,94,0.15);border-color:#22c55e;color:#22c55e;}
+  .predict-btn.selected-away{background:rgba(59,130,246,0.15);border-color:#3b82f6;color:#3b82f6;}
+  .predict-btn:disabled{opacity:0.4;cursor:not-allowed;}
+
+  .preds-section{border-top:1px solid var(--border);padding:10px 16px;display:flex;flex-wrap:wrap;gap:6px;min-height:34px;align-items:center;}
+  .pred-chip{display:flex;align-items:center;gap:5px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:3px 10px;font-size:11px;}
+  .pred-chip .chip-user{color:var(--muted);}
+  .pred-chip .chip-pick{font-weight:600;}
+  .pred-chip.pick-home .chip-pick{color:#22c55e;}
+  .pred-chip.pick-away .chip-pick{color:#3b82f6;}
+  .no-preds{font-size:11px;color:var(--muted);font-style:italic;}
+
+  .result-section{padding:8px 16px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .result-label{font-size:11px;color:var(--muted);}
+  .result-btns{display:flex;gap:6px;}
+  .result-btn{padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg3);color:var(--muted);font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;}
+  .result-btn:hover{color:var(--text);}
+  .result-btn.won{background:rgba(34,197,94,0.15);border-color:#22c55e;color:#22c55e;font-weight:600;}
+
+  .lb-grid{display:flex;flex-direction:column;gap:8px;}
+  .lb-row{display:flex;align-items:center;gap:14px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;}
+  .lb-rank{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--muted);width:28px;text-align:center;}
+  .lb-rank.rank-1{color:#f5c518;}.lb-rank.rank-2{color:#aaa;}.lb-rank.rank-3{color:#cd7f32;}
+  .lb-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;}
+  .lb-info{flex:1;}
+  .lb-name{font-weight:500;font-size:14px;}
+  .lb-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+  .lb-score{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--accent);}
+
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:28px;}
+  .stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+  .stat-val{font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--accent);}
+  .stat-lbl{font-size:11px;color:var(--muted);margin-top:2px;}
+
+  .filter-bar{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;align-items:center;}
+  .filter-btn{padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;white-space:nowrap;}
+  .filter-btn:hover{color:var(--text);border-color:var(--border2);}
+  .filter-btn.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600;}
+  .filter-search{padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-size:12px;font-family:'DM Sans',sans-serif;outline:none;min-width:130px;}
+  .filter-search:focus{border-color:var(--border2);}
+
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .modal-bg.hidden{display:none;}
+  .modal{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:28px;width:100%;max-width:400px;}
+  .modal h2{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;margin-bottom:6px;}
+  .modal p{font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.6;}
+  .modal input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:14px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;margin-bottom:14px;transition:border-color 0.2s;}
+  .modal input:focus{border-color:var(--accent);}
+  .btn-primary{width:100%;padding:11px;background:var(--accent);border:none;border-radius:8px;color:#000;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity 0.15s;}
+  .btn-primary:hover{opacity:0.9;}
+
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:10px 16px;font-size:13px;z-index:300;transform:translateY(80px);opacity:0;transition:all 0.3s;pointer-events:none;}
+  .toast.show{transform:translateY(0);opacity:1;}
+  .toast.success{border-color:var(--green);color:var(--green);}
+  .toast.error{border-color:var(--red);color:var(--red);}
+
+  ::-webkit-scrollbar{width:6px;height:6px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px;}
+
+  @media(max-width:600px){
+    header{padding:0 12px;height:auto;padding-top:10px;padding-bottom:10px;}
+    .header-right{gap:6px;}
+    main{padding:16px 12px;}
+    .match-body{flex-direction:column;}
+    .predict-section{width:100%;}
+    .teams-row{justify-content:center;}
+    .clock-box .date{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="modal-bg" id="userModal">
+  <div class="modal">
+    <h2>Welcome to IPL Predict</h2>
+    <p>Enter your username to join your group. All predictions are shared live — your friends will see your picks in real time, and you'll see theirs!</p>
+    <input type="text" id="usernameInput" placeholder="Your nickname (e.g. Rohit, Priya…)" maxlength="20" autocomplete="off"/>
+    <button class="btn-primary" onclick="setUser()">Let's Go →</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<header>
+  <div class="logo">IPL <span>Predict</span> <span style="color:var(--muted);font-size:13px;font-family:'DM Sans';letter-spacing:0;font-weight:400">2026</span></div>
+  <div class="header-right">
+    <div class="clock-box">
+      <div>
+        <div class="time" id="clockTime">--:--:--</div>
+        <div class="date" id="clockDate">---</div>
+      </div>
+      <div style="font-size:10px;color:var(--muted);line-height:1.4;">IST<br>🇮🇳</div>
+    </div>
+    <div class="sync-pill">
+      <span class="sync-dot" id="syncDot"></span>
+      <span class="sync-label" id="syncLabel">connecting…</span>
+    </div>
+    <div class="user-pill" onclick="changeUser()">
+      <div class="avatar" id="headerAvatar">?</div>
+      <span class="user-name" id="headerName">Sign in</span>
+    </div>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('matches',this)">Matches</div>
+  <div class="tab" onclick="switchTab('leaderboard',this)">Leaderboard</div>
+  <div class="tab" onclick="switchTab('stats',this)">My Stats</div>
+</div>
+
+<main>
+  <div id="tab-matches">
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+      <button class="filter-btn" onclick="setFilter('open',this)">Open</button>
+      <button class="filter-btn" onclick="setFilter('upcoming',this)">Upcoming</button>
+      <button class="filter-btn" onclick="setFilter('locked',this)">Locked</button>
+      <input class="filter-search" type="text" placeholder="Search team…" oninput="filterSearch(this.value)"/>
+    </div>
+    <div class="match-grid" id="matchGrid"></div>
+    <div id="noMatches" style="display:none;color:var(--muted);font-size:13px;padding:20px 0;">No matches found.</div>
+  </div>
+  <div id="tab-leaderboard" style="display:none">
+    <div class="section-title">Standings</div>
+    <div class="lb-grid" id="lbGrid"></div>
+  </div>
+  <div id="tab-stats" style="display:none">
+    <div class="section-title" id="statsTitle">My Stats</div>
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="section-title" style="margin-top:8px;">My Predictions</div>
+    <div class="match-grid" id="myPredGrid"></div>
+  </div>
+</main>
+
+<script>
+const TEAMS={
+  RCB:{name:'Royal Challengers Bengaluru'},MI:{name:'Mumbai Indians'},
+  CSK:{name:'Chennai Super Kings'},KKR:{name:'Kolkata Knight Riders'},
+  SRH:{name:'Sunrisers Hyderabad'},DC:{name:'Delhi Capitals'},
+  GT:{name:'Gujarat Titans'},RR:{name:'Rajasthan Royals'},
+  PBKS:{name:'Punjab Kings'},LSG:{name:'Lucknow Super Giants'},
+};
+
+const RAW=[
+  [1,"2026-03-28","19:30","RCB","SRH","Bengaluru"],
+  [2,"2026-03-29","19:30","MI","KKR","Mumbai"],
+  [3,"2026-03-30","19:30","RR","CSK","Guwahati"],
+  [4,"2026-03-31","19:30","PBKS","GT","New Chandigarh"],
+  [5,"2026-04-01","19:30","LSG","DC","Lucknow"],
+  [6,"2026-04-02","19:30","KKR","SRH","Kolkata"],
+  [7,"2026-04-03","19:30","CSK","PBKS","Chennai"],
+  [8,"2026-04-04","15:30","DC","MI","Delhi"],
+  [9,"2026-04-05","19:30","RCB","CSK","Bengaluru"],
+  [10,"2026-04-05","15:30","GT","RR","Ahmedabad"],
+  [11,"2026-04-06","19:30","SRH","LSG","Hyderabad"],
+  [12,"2026-04-07","19:30","MI","RR","Guwahati"],
+  [13,"2026-04-08","19:30","KKR","PBKS","Kolkata"],
+  [14,"2026-04-09","15:30","DC","GT","Delhi"],
+  [15,"2026-04-10","19:30","RCB","RR","Guwahati"],
+  [16,"2026-04-11","15:30","LSG","KKR","Lucknow"],
+  [17,"2026-04-11","19:30","CSK","DC","Chennai"],
+  [18,"2026-04-12","15:30","MI","RCB","Mumbai"],
+  [19,"2026-04-13","15:30","PBKS","SRH","New Chandigarh"],
+  [20,"2026-04-14","15:30","RR","GT","Jaipur"],
+  [21,"2026-04-14","19:30","CSK","KKR","Chennai"],
+  [22,"2026-04-15","15:30","DC","LSG","Delhi"],
+  [23,"2026-04-15","19:30","RCB","LSG","Bengaluru"],
+  [24,"2026-04-16","19:30","MI","PBKS","Mumbai"],
+  [25,"2026-04-17","19:30","SRH","RR","Hyderabad"],
+  [26,"2026-04-18","15:30","SRH","CSK","Hyderabad"],
+  [27,"2026-04-18","19:30","RCB","DC","Bengaluru"],
+  [28,"2026-04-19","15:30","GT","KKR","Ahmedabad"],
+  [29,"2026-04-20","15:30","MI","GT","Ahmedabad"],
+  [30,"2026-04-21","19:30","KKR","RR","Kolkata"],
+  [31,"2026-04-22","19:30","LSG","PBKS","Lucknow"],
+  [32,"2026-04-23","15:30","MI","CSK","Mumbai"],
+  [33,"2026-04-23","19:30","DC","SRH","Delhi"],
+  [34,"2026-04-24","19:30","RCB","GT","Bengaluru"],
+  [35,"2026-04-25","15:30","PBKS","RR","Dharamsala"],
+  [36,"2026-04-26","15:30","CSK","GT","Ahmedabad"],
+  [37,"2026-04-26","19:30","SRH","KKR","Hyderabad"],
+  [38,"2026-04-27","15:30","RCB","DC","Delhi"],
+  [39,"2026-04-27","19:30","LSG","RR","Lucknow"],
+  [40,"2026-04-28","19:30","MI","SRH","Mumbai"],
+  [41,"2026-04-29","19:30","KKR","DC","Kolkata"],
+  [42,"2026-04-30","19:30","RCB","GT","Ahmedabad"],
+  [43,"2026-05-01","19:30","RR","DC","Jaipur"],
+  [44,"2026-05-02","15:30","CSK","MI","Chennai"],
+  [45,"2026-05-02","19:30","PBKS","LSG","New Chandigarh"],
+  [46,"2026-05-03","15:30","SRH","GT","Hyderabad"],
+  [47,"2026-05-03","19:30","KKR","LSG","Kolkata"],
+  [48,"2026-05-04","15:30","DC","RR","Delhi"],
+  [49,"2026-05-04","19:30","MI","LSG","Mumbai"],
+  [50,"2026-05-05","15:30","CSK","DC","Delhi"],
+  [51,"2026-05-06","15:30","RCB","PBKS","Bengaluru"],
+  [52,"2026-05-06","19:30","GT","SRH","Ahmedabad"],
+  [53,"2026-05-07","19:30","RCB","LSG","Lucknow"],
+  [54,"2026-05-08","15:30","PBKS","DC","New Chandigarh"],
+  [55,"2026-05-09","15:30","KKR","RCB","Kolkata"],
+  [56,"2026-05-09","19:30","RR","MI","Jaipur"],
+  [57,"2026-05-10","15:30","CSK","LSG","Chennai"],
+  [58,"2026-05-10","19:30","MI","RCB","Raipur"],
+  [59,"2026-05-11","15:30","SRH","PBKS","Hyderabad"],
+  [60,"2026-05-11","19:30","GT","DC","Ahmedabad"],
+  [61,"2026-05-13","15:30","RCB","KKR","Raipur"],
+  [62,"2026-05-13","19:30","LSG","CSK","Lucknow"],
+  [63,"2026-05-14","15:30","MI","PBKS","Dharamsala"],
+  [64,"2026-05-15","15:30","RR","KKR","Jaipur"],
+  [65,"2026-05-15","19:30","SRH","DC","Hyderabad"],
+  [66,"2026-05-16","15:30","GT","PBKS","New Chandigarh"],
+  [67,"2026-05-17","15:30","RCB","PBKS","Dharamsala"],
+  [68,"2026-05-17","19:30","MI","KKR","Mumbai"],
+  [69,"2026-05-18","15:30","CSK","SRH","Chennai"],
+  [70,"2026-05-18","19:30","LSG","GT","Lucknow"],
+  [71,"2026-05-19","15:30","DC","RCB","Delhi"],
+  [72,"2026-05-20","15:30","PBKS","RR","New Chandigarh"],
+  [73,"2026-05-21","19:30","CSK","GT","Chennai"],
+  [74,"2026-05-22","15:30","SRH","RCB","Hyderabad"],
+  [75,"2026-05-22","19:30","KKR","MI","Kolkata"],
+  [76,"2026-05-23","15:30","RR","LSG","Jaipur"],
+  [77,"2026-05-24","15:30","MI","RR","Mumbai"],
+  [78,"2026-05-24","19:30","KKR","DC","Kolkata"],
+];
+
+const MATCHES=RAW.map(([id,date,time,home,away,venue])=>({
+  id,date,time,home,away,venue,
+  kickoff:new Date(date+'T'+time+':00+05:30')
+}));
+
+// ── State ────────────────────────────────────────────────────
+let state={predictions:{},results:{}};
+let currentUser=localStorage.getItem('ipl26_user')||'';
+let currentFilter='all', searchTerm='', lastHash='';
+const SKEY='ipl26_shared_v2';
+
+// ── Clock ────────────────────────────────────────────────────
+function tickClock(){
+  const ist=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Kolkata'}));
+  const p=n=>String(n).padStart(2,'0');
+  document.getElementById('clockTime').textContent=p(ist.getHours())+':'+p(ist.getMinutes())+':'+p(ist.getSeconds());
+  const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  document.getElementById('clockDate').textContent=D[ist.getDay()]+', '+M[ist.getMonth()]+' '+ist.getDate();
+}
+setInterval(tickClock,1000); tickClock();
+
+// ── Sync UI ──────────────────────────────────────────────────
+function setSync(s,lbl){
+  document.getElementById('syncDot').className='sync-dot '+s;
+  document.getElementById('syncLabel').textContent=lbl;
+}
+
+// ── Toast ─────────────────────────────────────────────────────
+let toastT;
+function toast(msg,type=''){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.className='toast show '+type;
+  clearTimeout(toastT); toastT=setTimeout(()=>{el.className='toast';},3000);
+}
+
+// ── Cloud storage via window.storage (shared) ────────────────
+async function cloudLoad(){
+  setSync('syncing','loading…');
+  try{
+    const r=await window.storage.get(SKEY,true);
+    if(r&&r.value){
+      const d=JSON.parse(r.value);
+      state.predictions=d.predictions||{};
+      state.results=d.results||{};
+      lastHash=r.value;
+    }
+    setSync('ok','live ●');
+  }catch(e){
+    // key doesn't exist yet — fresh start is fine
+    setSync('ok','live ●');
+  }
+  renderAll();
+}
+
+async function cloudSave(){
+  setSync('syncing','saving…');
+  try{
+    const payload=JSON.stringify({predictions:state.predictions,results:state.results});
+    await window.storage.set(SKEY,payload,true);
+    lastHash=payload;
+    setSync('ok','saved ✓');
+    setTimeout(()=>setSync('ok','live ●'),2000);
+  }catch(e){
+    setSync('err','error!');
+    toast('Save failed — please retry','error');
+  }
+}
+
+// Poll every 8s for changes from other users
+async function poll(){
+  try{
+    const r=await window.storage.get(SKEY,true);
+    if(r&&r.value&&r.value!==lastHash){
+      const d=JSON.parse(r.value);
+      state.predictions=d.predictions||{};
+      state.results=d.results||{};
+      lastHash=r.value;
+      renderAll();
+      toast('Updated from cloud!','success');
+    }
+  }catch(e){}
+}
+setInterval(poll,8000);
+
+// ── User ──────────────────────────────────────────────────────
+function setUser(){
+  const v=document.getElementById('usernameInput').value.trim();
+  if(!v) return;
+  currentUser=v;
+  localStorage.setItem('ipl26_user',v);
+  document.getElementById('userModal').classList.add('hidden');
+  updateHeader(); renderAll();
+}
+document.getElementById('usernameInput').addEventListener('keydown',e=>{if(e.key==='Enter')setUser();});
+function changeUser(){
+  document.getElementById('usernameInput').value=currentUser;
+  document.getElementById('userModal').classList.remove('hidden');
+}
+function updateHeader(){
+  document.getElementById('headerName').textContent=currentUser||'Sign in';
+  document.getElementById('headerAvatar').textContent=currentUser?currentUser.slice(0,2).toUpperCase():'?';
+}
+
+// ── Match helpers ─────────────────────────────────────────────
+function getIST(){return new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Kolkata'}));}
+function mStatus(m){
+  const d=m.kickoff-getIST();
+  if(d<=0) return 'locked';
+  if(d<=1800000) return 'soon';
+  return 'open';
+}
+function cdStr(m){
+  const d=Math.max(0,m.kickoff-getIST());
+  const h=Math.floor(d/3600000),min=Math.floor((d%3600000)/60000),sec=Math.floor((d%60000)/1000);
+  if(h>=24) return Math.floor(h/24)+'d '+(h%24)+'h';
+  if(h>0) return h+'h '+String(min).padStart(2,'0')+'m';
+  return String(min).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+}
+
+// ── Render matches ────────────────────────────────────────────
+function filtered(){
+  return MATCHES.filter(m=>{
+    const s=mStatus(m);
+    if(currentFilter==='open'&&s==='locked') return false;
+    if(currentFilter==='upcoming'&&s==='locked') return false;
+    if(currentFilter==='locked'&&s!=='locked') return false;
+    if(searchTerm){
+      const q=searchTerm.toLowerCase();
+      return m.home.toLowerCase().includes(q)||m.away.toLowerCase().includes(q)||
+             TEAMS[m.home].name.toLowerCase().includes(q)||m.venue.toLowerCase().includes(q);
+    }
+    return true;
+  });
+}
+
+function renderMatches(){
+  const grid=document.getElementById('matchGrid');
+  const none=document.getElementById('noMatches');
+  const list=filtered();
+  if(!list.length){grid.innerHTML='';none.style.display='block';return;}
+  none.style.display='none';
+  grid.innerHTML=list.map(m=>{
+    const locked=mStatus(m)==='locked';
+    const soon=mStatus(m)==='soon';
+    const preds=state.predictions[m.id]||{};
+    const myPick=currentUser?preds[currentUser]||null:null;
+    const result=state.results[m.id]||null;
+
+    const badge=locked
+      ?'<span class="locked-badge">LOCKED</span>'
+      :soon
+        ?`<span class="soon-badge">SOON — <span id="cd-${m.id}">${cdStr(m)}</span></span>`
+        :`<span class="open-badge">OPEN — <span id="cd-${m.id}">${cdStr(m)}</span></span>`;
+
+    const d=new Date(m.date+'T12:00:00');
+    const ds=d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})+' · '+m.time+' IST';
+
+    const clH=myPick===m.home?'selected-home':'';
+    const clA=myPick===m.away?'selected-away':'';
+    const dis=locked?'disabled':'';
+
+    const users=Object.keys(preds);
+    const chips=users.length===0
+      ?'<span class="no-preds">No predictions yet — be first!</span>'
+      :users.map(u=>{
+          const pk=preds[u];
+          const cls=pk===m.home?'pick-home':'pick-away';
+          const mark=result?(pk===result?' ✓':' ✗'):'';
+          return `<span class="pred-chip ${cls}"><span class="chip-user">${u}${u===currentUser?' (you)':''}</span><span class="chip-pick">${pk}${mark}</span></span>`;
+        }).join('');
+
+    const rH=result===m.home?'won':'';
+    const rA=result===m.away?'won':'';
+
+    return `<div class="match-card ${locked?'locked':''}" id="mc-${m.id}">
+  <div class="match-header">
+    <div class="match-meta"><span class="match-no">Match ${m.id}</span><span>${ds}</span><span>📍 ${m.venue}</span></div>
+    ${badge}
+  </div>
+  <div class="match-body">
+    <div class="teams-section"><div class="teams-row">
+      <div class="team"><div class="team-badge team-${m.home}">${m.home}</div><div class="team-name">${TEAMS[m.home].name.split(' ').slice(-1)[0]}</div></div>
+      <div class="vs">VS</div>
+      <div class="team"><div class="team-badge team-${m.away}">${m.away}</div><div class="team-name">${TEAMS[m.away].name.split(' ').slice(-1)[0]}</div></div>
+    </div></div>
+    <div class="predict-section">
+      <div class="predict-label">${currentUser?currentUser+"'s pick":'Sign in to predict'}</div>
+      <div class="predict-btns">
+        <button class="predict-btn ${clH}" ${dis} onclick="predict(${m.id},'${m.home}')">${m.home}</button>
+        <button class="predict-btn ${clA}" ${dis} onclick="predict(${m.id},'${m.away}')">${m.away}</button>
+      </div>
+    </div>
+  </div>
+  <div class="preds-section">${chips}</div>
+  ${locked?`<div class="result-section">
+    <span class="result-label">Result:</span>
+    <div class="result-btns">
+      <button class="result-btn ${rH}" onclick="setResult(${m.id},'${m.home}')">${m.home} won</button>
+      <button class="result-btn ${rA}" onclick="setResult(${m.id},'${m.away}')">${m.away} won</button>
+    </div>
+    <span style="font-size:10px;color:var(--muted);font-style:italic">anyone can mark</span>
+  </div>`:''}
+</div>`;
+  }).join('');
+}
+
+setInterval(()=>{
+  MATCHES.forEach(m=>{
+    const el=document.getElementById('cd-'+m.id);
+    if(el&&mStatus(m)!=='locked') el.textContent=cdStr(m);
+  });
+},1000);
+
+async function predict(matchId,team){
+  if(!currentUser){document.getElementById('userModal').classList.remove('hidden');return;}
+  const m=MATCHES.find(x=>x.id===matchId);
+  if(!m||mStatus(m)==='locked') return;
+  if(!state.predictions[matchId]) state.predictions[matchId]={};
+  state.predictions[matchId][currentUser]=team;
+  renderAll();
+  await cloudSave();
+}
+
+async function setResult(matchId,team){
+  if(state.results[matchId]===team) delete state.results[matchId];
+  else state.results[matchId]=team;
+  renderAll();
+  await cloudSave();
+}
+
+// ── Leaderboard ───────────────────────────────────────────────
+function renderLeaderboard(){
+  const users=new Set();
+  Object.values(state.predictions).forEach(p=>Object.keys(p).forEach(u=>users.add(u)));
+  const scores=Array.from(users).map(u=>{
+    let correct=0,total=0,pending=0;
+    MATCHES.forEach(m=>{
+      const pk=(state.predictions[m.id]||{})[u];
+      if(!pk) return; total++;
+      const r=state.results[m.id];
+      if(r){if(pk===r)correct++;}
+      else if(mStatus(m)==='locked') pending++;
+    });
+    return{u,correct,total,pending,pts:correct*10};
+  }).sort((a,b)=>b.pts-a.pts||b.correct-a.correct);
+
+  const g=document.getElementById('lbGrid');
+  if(!scores.length){g.innerHTML='<p style="color:var(--muted);font-size:13px;">No predictions yet — be first!</p>';return;}
+  g.innerHTML=scores.map((s,i)=>{
+    const hue=[...s.u].reduce((a,c)=>a+c.charCodeAt(0),0)%360;
+    return `<div class="lb-row" style="${s.u===currentUser?'border-color:var(--accent);':''}">
+  <div class="lb-rank rank-${i+1}">${i+1}</div>
+  <div class="lb-avatar" style="background:hsl(${hue},40%,20%);color:hsl(${hue},70%,70%)">${s.u.slice(0,2).toUpperCase()}</div>
+  <div class="lb-info">
+    <div class="lb-name">${s.u}${s.u===currentUser?' <span style="font-size:10px;color:var(--accent)">(you)</span>':''}</div>
+    <div class="lb-sub">${s.correct} correct · ${s.total} predicted · ${s.pending} pending</div>
+  </div>
+  <div style="text-align:right"><div class="lb-score">${s.pts}</div><div style="font-size:11px;color:var(--muted)">pts</div></div>
+</div>`;}).join('');
+}
+
+// ── Stats ──────────────────────────────────────────────────────
+function renderStats(){
+  document.getElementById('statsTitle').textContent=(currentUser?currentUser+"'s ":'My ')+'Stats';
+  let correct=0,wrong=0,pending=0,total=0; const mine=[];
+  MATCHES.forEach(m=>{
+    const pk=(state.predictions[m.id]||{})[currentUser];
+    if(!pk) return; total++;
+    const r=state.results[m.id];
+    if(r){if(pk===r)correct++;else wrong++;}
+    else if(mStatus(m)==='locked') pending++;
+    mine.push({m,pk,r});
+  });
+  const acc=total>0?Math.round(correct/Math.max(correct+wrong,1)*100):0;
+  const ac=acc>50?'22c55e':acc>30?'f5a623':'ef4444';
+  document.getElementById('statsGrid').innerHTML=`
+    <div class="stat-card"><div class="stat-val">${correct*10}</div><div class="stat-lbl">Points earned</div></div>
+    <div class="stat-card"><div class="stat-val">${correct}</div><div class="stat-lbl">Correct picks</div></div>
+    <div class="stat-card"><div class="stat-val">${total}</div><div class="stat-lbl">Total predictions</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:#${ac}">${acc}%</div><div class="stat-lbl">Accuracy</div></div>
+    <div class="stat-card"><div class="stat-val">${pending}</div><div class="stat-lbl">Awaiting result</div></div>`;
+  const g=document.getElementById('myPredGrid');
+  if(!mine.length){g.innerHTML='<p style="color:var(--muted);font-size:13px;padding:8px 0;">No predictions yet.</p>';return;}
+  g.innerHTML=mine.map(({m,pk,r})=>{
+    const ok=r&&pk===r,bad=r&&pk!==r;
+    const ds=new Date(m.date+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+    const sh=ok?'<span style="color:#22c55e;font-weight:600">✓ Correct +10pts</span>':
+             bad?'<span style="color:#ef4444">✗ Wrong</span>':
+             '<span style="color:var(--muted)">Awaiting result</span>';
+    return `<div class="match-card" style="border-color:${ok?'rgba(34,197,94,0.3)':bad?'rgba(239,68,68,0.2)':'var(--border)'}">
+  <div class="match-header"><div class="match-meta"><span class="match-no">Match ${m.id}</span><span>${ds}</span><span>📍 ${m.venue}</span></div>${sh}</div>
+  <div class="match-body" style="padding:12px 16px;">
+    <div class="teams-section"><div class="teams-row">
+      <div class="team"><div class="team-badge team-${m.home}" style="width:36px;height:36px;font-size:10px">${m.home}</div></div>
+      <span style="color:var(--muted);font-size:11px">vs</span>
+      <div class="team"><div class="team-badge team-${m.away}" style="width:36px;height:36px;font-size:10px">${m.away}</div></div>
+    </div></div>
+    <div style="flex:1;text-align:right"><div style="font-size:11px;color:var(--muted)">My pick</div>
+    <div class="team-badge team-${pk}" style="width:40px;height:40px;font-size:11px;margin-left:auto;margin-top:4px">${pk}</div></div>
+  </div>
+</div>`;}).join('');
+}
+
+// ── Tabs / filters ────────────────────────────────────────────
+function switchTab(name,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['matches','leaderboard','stats'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display=t===name?'block':'none';
+  });
+  renderAll();
+}
+function setFilter(f,el){
+  currentFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderMatches();
+}
+function filterSearch(v){searchTerm=v;renderMatches();}
+function renderAll(){renderMatches();renderLeaderboard();renderStats();updateHeader();}
+
+// ── Init ──────────────────────────────────────────────────────
+if(currentUser) document.getElementById('userModal').classList.add('hidden');
+updateHeader();
+
+if(typeof window.storage!=='undefined'){
+  cloudLoad();
+} else {
+  // Offline fallback with localStorage
+  try{const d=JSON.parse(localStorage.getItem('ipl26_local')||'{}');state.predictions=d.predictions||{};state.results=d.results||{};}catch(e){}
+  window.cloudSave=async()=>{localStorage.setItem('ipl26_local',JSON.stringify(state));setSync('err','offline');};
+  setSync('err','offline mode');
+  toast('Running offline — predictions saved locally only','error');
+  renderAll();
+}
+</script>
+</body>
+</html>
